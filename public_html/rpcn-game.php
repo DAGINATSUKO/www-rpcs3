@@ -120,6 +120,40 @@ function rpcn_game_trophy_url(string $commId, string $language, bool $revealHidd
     return 'rpcn-game.php?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
 }
 
+function rpcn_game_grade_icon(string $type): string
+{
+    $safeType = rpcn_trophy_grade($type);
+    return '<span class="rpcn-profile-grade rpcn-profile-grade-' . $safeType . '" aria-hidden="true">'
+        . '<img src="/img/icons/rpcn/' . $safeType . '.png" alt="">'
+        . '</span>';
+}
+
+function rpcn_game_trophy_rarity(RPCNTrophy $trophy, RPCNGame $game): string
+{
+    $grade = rpcn_trophy_grade($trophy->type);
+    $points = $game->trophyPoints->get($grade);
+    $gradeInfo = '<span class="rpcn-profile-trophy-grade-info">' . rpcn_game_grade_icon($grade)
+        . '<span>' . htmlspecialchars(ucfirst($grade)) . ' · ' . number_format($points) . ' pts</span></span>';
+
+    if ($game->uniquePlayers <= 0)
+    {
+        return '<aside class="rpcn-profile-trophy-rarity rpcn-game-trophy-rarity rpcn-profile-rarity-unavailable" aria-label="Trophy rarity">'
+            . '<span class="rpcn-profile-trophy-rarity-percent">—</span>'
+            . '<strong>Rarity unavailable</strong>'
+            . '<small>No player statistics</small>'
+            . $gradeInfo
+            . '</aside>';
+    }
+
+    $color = htmlspecialchars($trophy->rarityColor, ENT_QUOTES);
+    return '<aside class="rpcn-profile-trophy-rarity rpcn-game-trophy-rarity" style="--rpcn-profile-rarity-color: ' . $color . '" aria-label="Trophy rarity">'
+        . '<span class="rpcn-profile-trophy-rarity-percent">' . number_format($trophy->percentage, 1) . '%</span>'
+        . '<strong>' . htmlspecialchars($trophy->rarity) . '</strong>'
+        . '<small>' . number_format($trophy->earnerCount) . ' of ' . number_format($game->uniquePlayers) . ' players</small>'
+        . $gradeInfo
+        . '</aside>';
+}
+
 /** @param list<RPCNTrophy> $trophies */
 function rpcn_game_hidden_trophy_count(array $trophies): int
 {
@@ -646,6 +680,27 @@ if ($hasLeaderboard && !empty($boards) && isset($_GET['board_id']))
                     </a>
                 <?php endif; ?>
             </div>
+            <?php $definedTrophies = $rpcn_game->definedTrophies; ?>
+            <section class="rpcn-trophy-summary">
+                <div class="rpcn-trophy-summary-stats">
+                    <div><span>Trophies</span><strong><?= number_format($rpcn_game->totalTrophies) ?></strong></div>
+                    <div><span>Trophy Points</span><strong><?= number_format($definedTrophies->points($rpcn_game->trophyPoints)) ?></strong></div>
+                    <div><span>Tracked Players</span><strong><?= $rpcn_game->uniquePlayers > 0 ? number_format($rpcn_game->uniquePlayers) : '—' ?></strong></div>
+                </div>
+                <div class="rpcn-profile-grades">
+                    <?php foreach (['platinum', 'gold', 'silver', 'bronze'] as $grade): ?>
+                        <?php $gradeCount = $definedTrophies->get($grade); ?>
+                        <div class="rpcn-profile-grade-stat">
+                            <?= rpcn_game_grade_icon($grade) ?>
+                            <span>
+                                <strong><?= number_format($gradeCount) ?></strong>
+                                <?= ucfirst($grade) ?>
+                            </span>
+                            <small><?= number_format($gradeCount * $rpcn_game->trophyPoints->get($grade)) ?> pts</small>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
             <?php $trophyGroups = rpcn_group_trophies($rpcn_game->trophies); ?>
             <div class="rpcn-trophy-groups">
                 <?php foreach ($trophyGroups as $groupId => $groupTrophies): ?>
@@ -657,10 +712,6 @@ if ($hasLeaderboard && !empty($boards) && isset($_GET['board_id']))
                     </div>
                     <div class="rpcn-trophy-list">
                         <?php foreach ($groupTrophies as $t): ?>
-                            <?php
-                            $trophyGrade = rpcn_trophy_grade($t->type);
-                            $trophyGradeIcon = '/img/icons/rpcn/' . $trophyGrade . '.png';
-                            ?>
                             <?php if ($t->hidden && !$revealHiddenTrophies): ?>
                             <details class="rpcn-trophy-item rpcn-trophy-item-hidden">
                                 <summary class="rpcn-trophy-hidden-summary">
@@ -683,14 +734,8 @@ if ($hasLeaderboard && !empty($boards) && isset($_GET['board_id']))
                                             <?php endif; ?>
                                         </div>
                                         <div class="rpcn-trophy-desc"><?= htmlspecialchars($t->detail) ?></div>
-                                        <div class="rpcn-trophy-stats">
-                                            <span style="color: <?= htmlspecialchars($t->rarityColor) ?>"><?= htmlspecialchars($t->rarity) ?></span>
-                                            <span style="color: var(--rpcn-subtle)"><?= number_format($t->percentage, 1) ?>%</span>
                                         </div>
-                                    </div>
-                                    <div class="rpcn-trophy-type rpcn-type-<?= htmlspecialchars($trophyGrade) ?>" title="<?= ucfirst(htmlspecialchars($trophyGrade)) ?>">
-                                        <img class="rpcn-trophy-grade-icon" src="<?= htmlspecialchars($trophyGradeIcon) ?>" alt="" loading="lazy" decoding="async">
-                                    </div>
+                                    <?= rpcn_game_trophy_rarity($t, $rpcn_game) ?>
                                 </div>
                             </details>
                             <?php else: ?>
@@ -706,14 +751,8 @@ if ($hasLeaderboard && !empty($boards) && isset($_GET['board_id']))
                                         <?php endif; ?>
                                     </div>
                                     <div class="rpcn-trophy-desc"><?= htmlspecialchars($t->detail) ?></div>
-                                    <div class="rpcn-trophy-stats">
-                                        <span style="color: <?= htmlspecialchars($t->rarityColor) ?>"><?= htmlspecialchars($t->rarity) ?></span>
-                                        <span style="color: var(--rpcn-subtle)"><?= number_format($t->percentage, 1) ?>%</span>
                                     </div>
-                                </div>
-                                <div class="rpcn-trophy-type rpcn-type-<?= htmlspecialchars($trophyGrade) ?>" title="<?= ucfirst(htmlspecialchars($trophyGrade)) ?>">
-                                    <img class="rpcn-trophy-grade-icon" src="<?= htmlspecialchars($trophyGradeIcon) ?>" alt="" loading="lazy" decoding="async">
-                                </div>
+                                <?= rpcn_game_trophy_rarity($t, $rpcn_game) ?>
                             </div>
                             <?php endif; ?>
                         <?php endforeach; ?>

@@ -75,6 +75,8 @@ class RPCNGame
     public array $trophyGroups = [];
 
     public RPCNTrophyBreakdown $definedTrophies;
+    public RPCNTrophyPoints $trophyPoints;
+    public int $uniquePlayers = 0;
     public string $trophyLanguage = 'en';
 
     public function __construct(RPCNConfig $config)
@@ -101,6 +103,7 @@ class RPCNGame
         $this->trophiesEnabled = $config->trophiesEnabled;
         $this->raritySettings = $config->trophiesRaritySettings;
         $this->definedTrophies = new RPCNTrophyBreakdown();
+        $this->trophyPoints = $config->trophyPoints;
     }
 
     private function log_error(string $message): void
@@ -246,6 +249,7 @@ class RPCNGame
         if (!is_array($apiData)) return;
 
         $uniquePlayers = RPCNValue::int($apiData['uniquePlayers'] ?? null);
+        $this->uniquePlayers = $uniquePlayers;
         /** @var array<int, int> $earnerMap */
         $earnerMap = [];
         $apiTrophies = $apiData['trophies'] ?? [];
