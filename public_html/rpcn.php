@@ -36,6 +36,8 @@ if (!$has_db_error)
 $search_data = [];
 foreach ($rpcn_stats->app_title as $comm_id => $title)
 {
+    if (!$rpcn_stats->isKnownGame($comm_id)) continue;
+
     $search_data[] = new RPCNSearchGame(
         $comm_id,
         $title,

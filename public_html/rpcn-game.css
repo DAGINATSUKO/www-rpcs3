@@ -669,10 +669,14 @@ body::before {
 .rpcn-trophy-item:hover { border-color: var(--rpcn-accent-border); }
 
 .rpcn-trophy-icon {
-    width:         48px;
-    height:        48px;
-    object-fit:    cover;
+    display:       block;
+    width:         72px;
+    height:        auto;
+    aspect-ratio:  1 / 1;
+    object-fit:    contain;
     border-radius: 8px;
+    background:    rgb(0 0 0 / 22%);
+    border:        1px solid rgb(255 255 255 / 10%);
     flex-shrink:   0;
 }
 
@@ -911,5 +915,72 @@ body::before {
 @media (max-width: 640px) {
     .rpcn-trophy-toolbar {
         justify-content: flex-start;
+    }
+}
+
+#panel-trophies {
+    --rpcn-profile-surface-hover: rgb(255 255 255 / 10%);
+    --rpcn-profile-border: var(--rpcn-border);
+    --rpcn-profile-muted: rgb(255 255 255 / 55%);
+}
+.rpcn-trophy-summary {
+    margin: 0 0 20px;
+    padding: 14px;
+    background: var(--rpcn-surface);
+    border: 1px solid var(--rpcn-border);
+    border-radius: var(--rpcn-radius-lg);
+}
+.rpcn-trophy-summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.rpcn-trophy-summary-stats > div {
+    padding: 10px 13px;
+    background: rgb(255 255 255 / 3%);
+    border: 1px solid var(--rpcn-border);
+    border-radius: 10px;
+}
+.rpcn-trophy-summary-stats span {
+    display: block;
+    font-size: 12px;
+    color: var(--rpcn-profile-muted);
+}
+.rpcn-trophy-summary-stats strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 21px;
+    line-height: 24px;
+    color: var(--rpcn-text-strong);
+}
+.rpcn-trophy-summary .rpcn-profile-grade-stat:hover {
+    background: rgb(255 255 255 / 3%);
+    border-color: var(--rpcn-border);
+}
+
+.rpcn-game-trophy-rarity {
+    flex: 0 0 150px;
+    width: 150px;
+}
+
+@media (max-width: 640px) {
+    .rpcn-trophy-icon {
+        width: 56px;
+    }
+    .rpcn-trophy-summary-stats {
+        grid-template-columns: 1fr;
+    }
+    .rpcn-game-trophy-rarity {
+        flex-basis: 96px;
+        width: 96px;
+        padding: 0 2px;
+    }
+    .rpcn-game-trophy-rarity .rpcn-profile-trophy-rarity-percent {
+        font-size: 18px;
+        line-height: 20px;
+    }
+    .rpcn-game-trophy-rarity > small,
+    .rpcn-game-trophy-rarity .rpcn-profile-trophy-grade-info {
+        font-size: 9px;
     }
 }
