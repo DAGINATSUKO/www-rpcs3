@@ -489,7 +489,11 @@ final class RPCNProfile
         $games = [];
         foreach ($this->apiGames as $commId => $apiGame)
         {
+            if (!$this->stats->isKnownGame($commId)) continue;
+
             $trophySet = $this->loadTrophySet($commId, $language);
+            if ($trophySet === null) continue;
+
             $localTrophies = $trophySet->trophies ?? [];
             $hasMetadata = $trophySet !== null;
             $totalCount = $trophySet->totalItemCount ?? count($localTrophies);

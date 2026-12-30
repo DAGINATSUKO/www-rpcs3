@@ -422,9 +422,11 @@ class RPCNStats
         $tempArray = [];
         foreach ($this->title_player_counts as $commId => $playerCount)
         {
+            if (!$this->isKnownGame($commId)) continue;
+
             $tempArray[] = new RPCNPlayerCountEntry(
                 $commId,
-                $this->app_title[$commId] ?? 'Unknown Game',
+                $this->app_title[$commId],
                 $playerCount
             );
         }
@@ -525,6 +527,7 @@ class RPCNStats
         foreach ($value as $row)
         {
             if (!is_array($row)) continue;
+            if (!$this->isKnownGame(RPCNValue::string($row['commId'] ?? $row['comm_id'] ?? null))) continue;
 
             $out[] = new RPCNTopGame(
                 RPCNValue::string($row['commId'] ?? $row['comm_id'] ?? null),
@@ -546,6 +549,7 @@ class RPCNStats
         foreach ($value as $row)
         {
             if (!is_array($row)) continue;
+            if (!$this->isKnownGame(RPCNValue::string($row['commId'] ?? $row['comm_id'] ?? null))) continue;
 
             $out[] = new RPCNTopGame(
                 RPCNValue::string($row['commId'] ?? $row['comm_id'] ?? null),
@@ -616,12 +620,13 @@ class RPCNStats
             }
         }
 
+        $games24h = array_filter($games24h, fn($commId): bool => $this->isKnownGame((string)$commId), ARRAY_FILTER_USE_KEY);
         arsort($games24h);
         foreach (array_slice($games24h, 0, 10, true) as $commId => $peak)
         {
             $this->top_10_games_24h[] = new RPCNTopGame(
                 $commId,
-                $this->app_title[$commId] ?? 'Unknown Game',
+                $this->app_title[$commId],
                 $peak,
                 $this->resolveIcon($commId)
             );
@@ -678,17 +683,24 @@ class RPCNStats
             }
         }
 
+        $gamesAlltime = array_filter($gamesAlltime, fn($commId): bool => $this->isKnownGame((string)$commId), ARRAY_FILTER_USE_KEY);
         uasort($gamesAlltime, static fn(RPCNPeakRecord $a, RPCNPeakRecord $b): int => $b->peak <=> $a->peak);
         foreach (array_slice($gamesAlltime, 0, 10, true) as $commId => $data)
         {
             $this->top_10_games_alltime[] = new RPCNTopGame(
                 $commId,
-                $this->app_title[$commId] ?? 'Unknown Game',
+                $this->app_title[$commId],
                 $data->peak,
                 $this->resolveIcon($commId),
                 $data->date !== '' ? $this->time_ago($data->date) : ''
             );
         }
+    }
+
+    public function isKnownGame(string $commId): bool
+    {
+        $title = $this->app_title[$commId] ?? null;
+        return $title !== null && $title !== '' && $title !== 'Unknown Game';
     }
 
     public function getGameIcon(string $commId, string $defaultIcon): string
