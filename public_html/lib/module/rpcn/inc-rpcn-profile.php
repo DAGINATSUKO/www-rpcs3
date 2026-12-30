@@ -494,14 +494,12 @@ final class RPCNProfile
             $trophySet = $this->loadTrophySet($commId, $language);
             if ($trophySet === null) continue;
 
-            $localTrophies = $trophySet->trophies ?? [];
-            $hasMetadata = $trophySet !== null;
-            $totalCount = $trophySet->totalItemCount ?? count($localTrophies);
+            $localTrophies = $trophySet->trophies;
+            $hasMetadata = true;
+            $totalCount = $trophySet->totalItemCount;
             $earnedCount = count($apiGame->earned);
             $earnedPoints = 0;
-            $maxPoints = $trophySet !== null
-                ? $trophySet->definedTrophies->points($this->config->trophyPoints)
-                : 0;
+            $maxPoints = $trophySet->definedTrophies->points($this->config->trophyPoints);
             $earnedByType = new RPCNTrophyBreakdown();
 
             foreach ($localTrophies as $localTrophy)
@@ -518,7 +516,7 @@ final class RPCNProfile
             $completed = $totalCount > 0 && $earnedCount >= $totalCount;
             $completionTimeLabel = '';
 
-            if ($completed && $trophySet !== null && count($localTrophies) === $totalCount)
+            if ($completed && count($localTrophies) === $totalCount)
             {
                 $earnedTimestamps = [];
                 foreach ($localTrophies as $localTrophy)
